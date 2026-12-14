@@ -1,5 +1,7 @@
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { parseEnv } from 'node:util'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
@@ -32,17 +34,34 @@ process.once('SIGTERM', stopChildren)
 try {
   if (!existsSync(`${backend}/.env.local`))
     run(process.execPath, ['setup.mjs'])
-  run('docker', ['compose', 'up', '-d', '--wait'])
-  for (const folder of [backend, frontend])
-    run(npm, ['ci', '--prefix', folder], npmOptions)
+  const config = parseEnv(readFileSync(backend + '/.env.local', 'utf8'))
+  const uri = process.env.MONGODB_URI || config.MONGODB_URI
+  if (!uri) throw new Error('Set MONGODB_URI in fuelgo-backend/.env.local')
+  if (uri.startsWith('mongodb://127.0.0.1:27017/') && config.MONGODB_DB === 'fuelgo_local')
+    run('docker', ['compose', 'up', '-d', '--wait'])
+
+  for (const folder of [backend, frontend]) {
+    const marker = folder + '/node_modules/.fuelgo-install'
+    const hash = createHash('sha256')
+      .update(readFileSync(folder + '/package-lock.json'))
+      .update(process.version)
+      .digest('hex')
+    if (!existsSync(marker) || readFileSync(marker, 'utf8') !== hash) {
+      run(npm, ['ci', '--prefix', folder, '--no-audit'], npmOptions)
+      writeFileSync(marker, hash)
+    }
+  }
   run(npm, ['run', 'seed', '--prefix', backend], npmOptions)
 
-  const api = start(backend, ['node_modules/next/dist/bin/next', 'dev', '--hostname', '0.0.0.0'])
+  const port = process.env.FUELGO_API_PORT || '3000'
+  const api = start(backend, [
+    'node_modules/next/dist/bin/next', 'dev', '--hostname', '0.0.0.0', '--port', port,
+  ])
   const deadline = Date.now() + 90000
   while (true) {
     if (api.exitCode !== null || Date.now() >= deadline)
-      throw new Error('FuelGo API did not start on port 3000. Check the server output.')
-    const response = await fetch('http://127.0.0.1:3000/api/state', {
+      throw new Error(`FuelGo API did not start on port ${port}. Check the server output.`)
+    const response = await fetch(`http://127.0.0.1:${port}/api/state`, {
       signal: AbortSignal.timeout(2000),
     }).catch(() => null)
     if (response?.status === 401 && response.headers.get('content-type')?.includes('application/json'))

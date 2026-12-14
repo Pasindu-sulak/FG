@@ -1,0 +1,7 @@
+{
+  "name": "fuelgo",
+  "private": true,
+  "scripts": {
+    "start": "node mobile.mjs"
+  }
+}

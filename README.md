@@ -2,6 +2,10 @@
 
 A JavaScript fuel delivery app for Sri Lanka. The Expo client uses the red and white FuelGo design and presents a different workspace for each role. Next.js route handlers own the REST API. MongoDB stores users, pricing, station locations, stock, orders and notification jobs. Each order embeds its delivery, payment status and event history.
 
+## Start with your existing Atlas configuration
+
+Use Node 24 and Expo Go SDK 58. Keep your working MongoDB URI and JWT secret in fuelgo-backend/.env.local. Stop any previous Expo and Next.js terminals with Ctrl+C. From FG run `npm start`. The launcher installs dependencies on first use or when lockfiles or Node versions change. It checks database setup, starts Next.js and the worker, and launches Expo on port 8090. Scan the QR code over the same Wi-Fi. Atlas users can skip Docker.
+
 ## Run locally
 
 Use Node 24, npm and Docker Compose v2. Start in the extracted FG folder. For an existing local MongoDB replica set called rs0 on port 27017, skip the Docker command. Standalone MongoDB cannot run the stock reservation transactions.
@@ -25,7 +29,7 @@ npm run worker --prefix fuelgo-backend
 npm run web --prefix fuelgo-frontend
 ```
 
-Open http://localhost:8090. For mobile use `npm start --prefix fuelgo-frontend` with a compatible Expo SDK 55 client or development build. On a physical phone use the computer's LAN IP for the API, or an HTTPS development host. Set EXPO_PUBLIC_API_URL in fuelgo-frontend/.env.local including /api and restart Metro if automatic detection fails. Android emulators can reach the host at 10.0.2.2. Production native builds require HTTPS.
+Open http://localhost:8090. For mobile use `npm start --prefix fuelgo-frontend` with a compatible Expo SDK 58 client or development build. On a physical phone use the computer's LAN IP for the API, or an HTTPS development host. Set EXPO_PUBLIC_API_URL in fuelgo-frontend/.env.local including /api and restart Metro if automatic detection fails. Android emulators can reach the host at 10.0.2.2. Production native builds require HTTPS.
 
 Setup creates a new random JWT secret and demo password once. It refuses to overwrite existing configuration. Find DEMO_PASSWORD in fuelgo-backend/.env.local. Seed is idempotent and preserves existing passwords and stock.
 
@@ -85,7 +89,7 @@ Allow the backend server's outbound IP in the FuelGo Atlas project. The host nee
 
 ## Start the local Expo Go demo
 
-With Docker Desktop running and Node 24 installed, run `node mobile.mjs` from FG. It starts local MongoDB, installs both packages, seeds the database, waits for the API, starts the worker and displays the Expo QR code. Keep that terminal open. Connect the phone to the same Wi-Fi and scan using an Expo Go version that supports SDK 55. Allow Node.js through the computer's private-network firewall if prompted. If you've set EXPO_PUBLIC_API_URL in a frontend environment file, it must point to the API at your computer's LAN address on port 3000.
+With Docker Desktop running and Node 24 installed, run `node mobile.mjs` from FG. It starts local MongoDB, installs both packages, seeds the database, waits for the API, starts the worker and displays the Expo QR code. Keep that terminal open. Connect the phone to the same Wi-Fi and scan using an Expo Go version that supports SDK 58. Allow Node.js through the computer's private-network firewall if prompted. If you've set EXPO_PUBLIC_API_URL in a frontend environment file, it must point to the API at your computer's LAN address on port 3000.
 
 Register in the app and choose a location near the sample station in Kurunegala to try cash checkout. The demo uses local MongoDB and can run while Atlas access is being configured.
 
