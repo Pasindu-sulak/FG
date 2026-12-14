@@ -82,3 +82,9 @@ Before accepting real orders, complete native device and accessibility tests, lo
 In fuelgo-backend, use .env.atlas.example as the template for the ignored .env.atlas.local file. Store the real URI there or inject it through the hosting provider. Set JWT_SECRET in the server environment or .env.local. Keep DEMO_PASSWORD empty and clear any conflicting exported MongoDB variables.
 
 Allow the backend server's outbound IP in the FuelGo Atlas project. The host needs DNS SRV resolution and outbound TLS to Atlas on TCP 27017. Run npm run build, then npm run start:atlas. The startup script initializes indexes and pricing before starting Next.js. Run npm run worker:atlas in a separate process.
+
+## Start the local Expo Go demo
+
+With Docker Desktop running and Node 24 installed, run `node mobile.mjs` from FG. It starts local MongoDB, installs both packages, seeds the database, waits for the API, starts the worker and displays the Expo QR code. Keep that terminal open. Connect the phone to the same Wi-Fi and scan using an Expo Go version that supports SDK 55. Allow Node.js through the computer's private-network firewall if prompted. If you've set EXPO_PUBLIC_API_URL in a frontend environment file, it must point to the API at your computer's LAN address on port 3000.
+
+Register in the app and choose a location near the sample station in Kurunegala to try cash checkout. The demo uses local MongoDB and can run while Atlas access is being configured.
