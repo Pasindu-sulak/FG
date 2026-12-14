@@ -1,1 +1,24 @@
-{"name":"fuelgo-backend","private":true,"version":"1.0.0","type":"module","scripts":{"dev":"next dev","build":"next build --webpack","start":"next start","seed":"node --env-file-if-exists=.env.local scripts/seed.js","test":"node --test","worker":"node --env-file-if-exists=.env.local scripts/worker.js"},"dependencies":{"jose":"^6.3.1","mongodb":"^7.10.0","next":"^16.5.1","nodemailer":"^10.6.7","react":"^19.3.1","react-dom":"^19.3.1","stripe":"^23.3.0","zod":"^4.6.7"}}
+{
+  "name": "fuelgo-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "seed": "node --env-file-if-exists=.env.local scripts/seed.js",
+    "test": "node --test",
+    "worker": "node --env-file-if-exists=.env.local scripts/worker.js"
+  },
+  "dependencies": {
+    "jose": "^6.3.1",
+    "mongodb": "^7.10.0",
+    "next": "^16.5.1",
+    "nodemailer": "^10.6.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "stripe": "^23.3.0",
+    "zod": "^4.6.7"
+  }
+}
