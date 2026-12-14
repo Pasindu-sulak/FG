@@ -9,7 +9,9 @@
     "start": "next start",
     "seed": "node --env-file-if-exists=.env.local scripts/seed.js",
     "test": "node --test",
-    "worker": "node --env-file-if-exists=.env.local scripts/worker.js"
+    "worker": "node --env-file-if-exists=.env.local scripts/worker.js",
+    "start:atlas": "node --env-file=.env.atlas.local scripts/seed.js && node --env-file=.env.atlas.local node_modules/next/dist/bin/next start",
+    "worker:atlas": "node --env-file-if-exists=.env.local --env-file=.env.atlas.local scripts/worker.js"
   },
   "dependencies": {
     "jose": "^6.3.1",

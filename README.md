@@ -76,3 +76,9 @@ Build the API with npm run build and start with npm start inside fuelgo-backend.
 Run npm test in each package. Backend tests use a uniquely named temporary database on the local rs0 replica set only and remove that database afterwards. They use synthetic signed Stripe events. No live payment is required.
 
 Before accepting real orders, complete native device and accessibility tests, load and security testing, payment and push delivery monitoring, backup and restore drills, staff identity and licensing checks, privacy and data retention policies, account deletion and dispute handling. Obtain applicable Sri Lankan fuel transportation, distribution and payment approvals. The sample configuration is for development only.
+
+## FuelGo Atlas
+
+In fuelgo-backend, use .env.atlas.example as the template for the ignored .env.atlas.local file. Store the real URI there or inject it through the hosting provider. Set JWT_SECRET in the server environment or .env.local. Keep DEMO_PASSWORD empty and clear any conflicting exported MongoDB variables.
+
+Allow the backend server's outbound IP in the FuelGo Atlas project. The host needs DNS SRV resolution and outbound TLS to Atlas on TCP 27017. Run npm run build, then npm run start:atlas. The startup script initializes indexes and pricing before starting Next.js. Run npm run worker:atlas in a separate process.
