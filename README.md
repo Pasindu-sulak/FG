@@ -66,7 +66,7 @@ Use fuelgo-backend/.env.example as the list of server settings. For a real deplo
 | --- | --- |
 | Card payments | Set STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and the HTTPS backend origin in PUBLIC_URL. Subscribe /api/stripe to checkout.session.completed and checkout.session.expired. Return from hosted checkout to Activity. Test success, decline, expiry, cancellation, delays and refunds in Stripe test mode. Confirm business, country and LKR support with your payment provider before accepting orders. |
 | Password recovery | Supply SMTP_URL and MAIL_FROM. Verify delivery of a single-use 15-minute email code. |
-| Maps | Native iOS uses Apple Maps. Configure GOOGLE_MAPS_ANDROID_KEY restricted to the Android ID and signing certificates. Web uses Leaflet with OpenStreetMap tiles. Review tile usage policy and provision suitable hosting for production traffic. |
+| Maps | Android, iOS and web use Leaflet and OpenStreetMap tiles. No Google Maps key is required. Internet access is required for tiles. Review the OpenStreetMap tile policy before public deployment. |
 | Push | Configure an Expo project, EXPO_PUBLIC_PROJECT_ID, Android GOOGLE_SERVICES_FILE and EAS credentials for FCM and APNs. Enable alerts from Account in a device build. Supply EXPO_ACCESS_TOKEN if using Expo push security. In-app history works independently. |
 
 Build the API with npm run build and start with npm start inside fuelgo-backend. Run one worker process separately. In fuelgo-frontend use npm run export to bundle. EAS preview and production profiles are supplied. Set your final app identifiers, icons, signing credentials and production API URL before creating store binaries.
@@ -88,3 +88,5 @@ Allow the backend server's outbound IP in the FuelGo Atlas project. The host nee
 With Docker Desktop running and Node 24 installed, run `node mobile.mjs` from FG. It starts local MongoDB, installs both packages, seeds the database, waits for the API, starts the worker and displays the Expo QR code. Keep that terminal open. Connect the phone to the same Wi-Fi and scan using an Expo Go version that supports SDK 55. Allow Node.js through the computer's private-network firewall if prompted. If you've set EXPO_PUBLIC_API_URL in a frontend environment file, it must point to the API at your computer's LAN address on port 3000.
 
 Register in the app and choose a location near the sample station in Kurunegala to try cash checkout. The demo uses local MongoDB and can run while Atlas access is being configured.
+
+In the local Expo Go demo, select **Test card** at checkout and choose the approved or declined test card. Approval submits the order to the station for acceptance. A declined test card places no order. No card details are collected and no money moves. For a manual local launch set ENABLE_TEST_CHECKOUT=1 in the backend environment.

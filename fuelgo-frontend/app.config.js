@@ -10,7 +10,6 @@ module.exports = {
   android: {
     package: 'lk.fuelgo.mobile',
     googleServicesFile: process.env.GOOGLE_SERVICES_FILE,
-    config: { googleMaps: { apiKey: process.env.GOOGLE_MAPS_ANDROID_KEY } },
   },
   extra: { eas: { projectId } },
   plugins: [

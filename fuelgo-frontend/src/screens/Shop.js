@@ -301,6 +301,7 @@ export function Product({ data, params, go }) {
 }
 export function Review({ params: q, data, go, run, busy, post, replace }) {
   const [method, set] = useState('Cash')
+  const [testCard, chooseTestCard] = useState('Approved · 4242')
   const p = data.products.find((p) => p.id === q.fuel)
   const station = data.stations.find((s) => s[q.fuel] >= q.qty)
   const subtotal = q.price * q.qty
@@ -311,6 +312,7 @@ export function Review({ params: q, data, go, run, busy, post, replace }) {
       const o = await post('orders', {
         ...q,
         method,
+        ...(method === 'Test card' && { testCard: testCard.startsWith('Approved') ? 'approve' : 'decline' }),
         stationId: station._id,
         address: data.user.address,
       })
@@ -346,16 +348,23 @@ export function Review({ params: q, data, go, run, busy, post, replace }) {
       </Card>
       <T bold>Payment method</T>
       <Choices
-        values={data.card ? ['Cash', 'Card'] : ['Cash']}
+        values={['Cash', ...(data.card ? ['Card'] : []), ...(data.testCard ? ['Test card'] : [])]}
         value={method}
         set={set}
       />
       <T color={muted} size={14}>
         {method === 'Cash'
           ? 'Pay the rider on delivery.'
-          : 'Pay securely through Stripe, then return here.'}{' '}
+          : method === 'Test card'
+            ? 'Simulated checkout. No money moves and no real card is needed.'
+            : 'Pay securely through Stripe, then return here.'}{' '}
         Your station must accept the order before delivery is confirmed.
       </T>
+      {method === 'Test card' && <Choices
+        values={['Approved · 4242', 'Declined · 0002']}
+        value={testCard}
+        set={chooseTestCard}
+      />}
       <Row>
         <T>Delivery fee</T>
         <T>{money(q.fee)}</T>
@@ -379,7 +388,7 @@ export function Review({ params: q, data, go, run, busy, post, replace }) {
           ? 'Submitting…'
           : method === 'Cash'
             ? 'Order now  →'
-            : 'Continue to payment'}
+            : method === 'Test card' ? 'Pay with test card' : 'Continue to payment'}
       </Btn>
     </>
   )

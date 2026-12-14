@@ -1,4 +1,9 @@
 import { nearby, eta, openStates } from './db.js'
+export const testCardEnabled = () =>
+  (process.env.MONGODB_DB === 'fuelgo_local' ||
+    (process.env.NODE_ENV === 'test' && process.env.MONGODB_DB?.startsWith('fuelgo_test_'))) &&
+  process.env.ENABLE_TEST_CHECKOUT === '1'
+
 export const cardEnabled = () =>
   !!(
     process.env.STRIPE_SECRET_KEY &&
@@ -21,7 +26,7 @@ export async function state(d, u) {
   }
   const filter = {
     customer: { customerId: _id },
-    operator: { stationId },
+    operator: { stationId, status: { $ne: 'unpaid' } },
     rider: { riderId: _id },
     admin: {},
   }[role]
@@ -31,7 +36,7 @@ export async function state(d, u) {
     .limit(100)
     .toArray()
   const active = await d.orders
-    .find({ ...filter, status: { $in: openStates } })
+    .find({ ...filter, status: { ...filter.status, $in: openStates } })
     .toArray()
   const list = [
     ...active,
@@ -109,6 +114,7 @@ export async function state(d, u) {
     }))
     result.fee = prices.fee
     result.card = cardEnabled()
+    result.testCard = testCardEnabled()
   }
   if (role === 'admin' || role === 'operator') {
     result.stations = await d.stations

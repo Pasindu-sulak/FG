@@ -10,7 +10,7 @@ import {
   address,
   openStates,
 } from './db.js'
-import { cardEnabled } from './state.js'
+import { cardEnabled, testCardEnabled } from './state.js'
 import { checkout } from './stripe.js'
 const schema = z.object({
   key: id,
@@ -20,7 +20,8 @@ const schema = z.object({
   address,
   price: z.number(),
   fee: z.number(),
-  method: z.enum(['Cash', 'Card']),
+  testCard: z.enum(['approve', 'decline']).optional(),
+  method: z.enum(['Cash', 'Card', 'Test card']),
 })
 async function notify(d, o, opt) {
   const recipients = [o.customerId]
@@ -47,12 +48,14 @@ async function notify(d, o, opt) {
 }
 export async function create(d, u, body) {
   check(u.role === 'customer')
-  const b = schema.parse(body)
-  check(b.method === 'Cash' || cardEnabled(), 'Card payments unavailable.', 409)
+  const { testCard, ...b } = schema.parse(body)
+  const simulated = b.method === 'Test card'
+  check(simulated ? testCardEnabled() : b.method === 'Cash' || cardEnabled(), 'Card payments unavailable.', 409)
   const unique = { customerId: u._id, key: b.key }
   const order = await transaction(d, async (opt) => {
     const existing = await d.orders.findOne(unique, opt)
     if (existing) return existing
+    if (simulated) check(testCard === 'approve', 'Test card declined. Choose the approved test card to retry.', 402)
     const prices = await d.settings.findOne({ _id: 'pricing' }, opt)
     const price = prices[b.fuel],
       fee = prices.fee
@@ -75,7 +78,7 @@ export async function create(d, u, body) {
       opt,
     )
     check(reserve.modifiedCount, 'Stock unavailable.', 409)
-    const status = b.method === 'Cash' ? 'pending' : 'unpaid'
+    const status = b.method === 'Card' ? 'unpaid' : 'pending'
     const created = new Date()
     const o = {
       ...b,
@@ -91,7 +94,7 @@ export async function create(d, u, body) {
       },
       eta: eta(station.distance / 1000),
       status,
-      payment: status === 'pending' ? 'due' : 'unpaid',
+      payment: simulated ? 'test paid' : status === 'pending' ? 'due' : 'unpaid',
       created,
       history: [{ status, at: created }],
     }
@@ -112,7 +115,7 @@ export async function transition(d, o, status, fields, opt) {
       { $inc: { [o.fuel]: o.qty, version: 1 } },
       opt,
     )
-    fields.payment = o.payment === 'paid' ? 'refund pending' : 'void'
+    fields.payment = o.payment === 'paid' ? 'refund pending' : o.payment === 'test paid' ? 'test refunded' : 'void'
   }
   if ((abort || status === 'delivered') && o.riderId)
     await d.users.updateOne(

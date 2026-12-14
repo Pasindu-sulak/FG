@@ -202,3 +202,22 @@ test('sign out invalidates a token', async () => {
   await call('other', 'logout', {})
   await call('other', 'state', undefined, 401)
 })
+
+test('simulated card checkout rejects failures and sends only approved orders to the station', async () => {
+  const payload = { ...order(), method: 'Test card' }
+  await call('customer', 'orders', { ...payload, testCard: 'approve' }, 409)
+  process.env.NODE_ENV = 'test'
+  process.env.ENABLE_TEST_CHECKOUT = '1'
+  try {
+    await call('customer', 'orders', { ...payload, testCard: 'decline' }, 402)
+    assert.equal(await d.orders.countDocuments({ key: payload.key }), 0)
+    const { _id } = await call('customer', 'orders', { ...payload, testCard: 'approve' }, 201)
+    const queue = await call('operator', 'state')
+    assert.equal(queue.orders.find(order => order._id === _id).payment, 'test paid')
+    await act('operator', _id, 'reject')
+    assert.equal((await d.orders.findOne({ _id })).payment, 'test refunded')
+  } finally {
+    delete process.env.ENABLE_TEST_CHECKOUT
+    delete process.env.NODE_ENV
+  }
+})

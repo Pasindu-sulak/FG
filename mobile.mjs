@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
+process.env.ENABLE_TEST_CHECKOUT = '1'
 
 const backend = 'fuelgo-backend'
 const frontend = 'fuelgo-frontend'
