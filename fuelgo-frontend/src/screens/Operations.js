@@ -3,8 +3,16 @@ import { Platform } from 'react-native'
 import Constants from 'expo-constants'
 import { T, Btn, Card, Choices, Field, Link, Row, muted } from '../ui'
 import { Activity } from './Orders'
-function Edit({ source, keys, title, save, busy }) {
+import Map from '../Map'
+
+const colombo = { latitude: 6.874, longitude: 79.861 }
+function Edit({ source, keys, title, save, busy, editLocation }) {
   const [form, set] = useState(source)
+  const [mapOpen, showMap] = useState(false)
+  const hasLocation = Number.isFinite(form.latitude) && Number.isFinite(form.longitude)
+  const point = hasLocation
+    ? { latitude: form.latitude, longitude: form.longitude }
+    : colombo
   return (
     <Card>
       <T bold size={17}>
@@ -18,6 +26,15 @@ function Edit({ source, keys, title, save, busy }) {
           onChangeText={(v) => set({ ...form, [k]: v })}
         />
       ))}
+      {editLocation && (
+        <>
+          <Link onPress={() => showMap(!mapOpen)}>
+            {mapOpen ? 'Hide station map' : hasLocation ? 'Edit location on map' : 'Choose location on map'}
+          </Link>
+          {mapOpen && <Map point={point} set={selected => set(current => ({ ...current, ...selected }))} />}
+          <T color={muted}>{hasLocation ? 'Station pin selected.' : 'Tap the map to set the station pin.'}</T>
+        </>
+      )}
       {source.open !== undefined && (
         <Choices
           values={['Open', 'Closed']}
@@ -25,7 +42,7 @@ function Edit({ source, keys, title, save, busy }) {
           set={(v) => set({ ...form, open: v === 'Open' })}
         />
       )}
-      <Btn disabled={busy} onPress={() => save(form)}>
+      <Btn disabled={busy || (editLocation && !hasLocation)} onPress={() => save(form)}>
         Save changes
       </Btn>
     </Card>
@@ -73,7 +90,7 @@ export function Operations(props) {
   const admin = user.role === 'admin'
   const save = (path) => (body) => run(() => post(path, body))
   const keys = admin
-    ? ['name', 'latitude', 'longitude', 'petrol', 'diesel']
+    ? ['name', 'petrol', 'diesel']
     : ['petrol', 'diesel']
   return (
     <>
@@ -128,6 +145,7 @@ export function Operations(props) {
               source={s}
               keys={keys}
               busy={busy}
+              editLocation={admin}
               save={save('stations')}
             />
           ))}
@@ -138,6 +156,7 @@ export function Operations(props) {
               source={{ open: false }}
               keys={keys}
               busy={busy}
+              editLocation={admin}
               save={save('stations')}
             />
           )}
