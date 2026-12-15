@@ -4,7 +4,29 @@ A JavaScript fuel delivery app for Sri Lanka. The Expo client uses the red and w
 
 ## Start with your existing Atlas configuration
 
-Use Node 24 and Expo Go SDK 58. Keep your working MongoDB URI and JWT secret in fuelgo-backend/.env.local. Stop any previous Expo and Next.js terminals with Ctrl+C. From FG run `npm start`. The launcher installs dependencies on first use or when lockfiles or Node versions change. It checks database setup, starts Next.js and the worker, and launches Expo on port 8090. Scan the QR code over the same Wi-Fi. Atlas users can skip Docker.
+Use Node 24 and Expo Go SDK 58. Keep your working Atlas URI and JWT secret in `fuelgo-backend/.env.local`. Both standard and SRV connection strings work. Keep this file private. Allow your PC's current public IP in Atlas Network Access.
+
+For a development database with simulated payments, update these lines in that same file once. Leave Stripe settings blank. Use a separate database for real orders because test orders reserve stock and appear in the station queue.
+
+```env
+MONGODB_DB=fuelgo
+DEMO_PASSWORD=
+WEB_ORIGIN=http://localhost:8090
+ENABLE_TEST_CHECKOUT=1
+```
+
+Stop previous Expo and Next.js terminals with Ctrl+C. From the FG folder containing mobile.mjs, run just one command.
+
+```sh
+npm start
+```
+
+The launcher installs dependencies when needed, checks indexes and default prices, then runs the Next.js API on port 3000, the order worker and Expo on port 8090. Existing prices, passwords and stock are preserved. Atlas users can skip Docker, Stripe and ngrok. Keep the terminal open.
+
+1. Look for **FuelGo indexes and settings ready on Atlas (fuelgo)**. If you see a local database instead, check the backend file and any exported MongoDB variables.
+2. Scan the Expo QR code on the same Wi-Fi or press **w** for web. If the phone cannot reach the API, allow Node on your private network and see the LAN instructions below.
+3. Register a customer and check the new email in Atlas Data Explorer under **fuelgo → users**. Select a delivery point near an open station and try **Test card**. The API reads the flag. Changing only the worker environment has no effect.
+4. Set `ENABLE_TEST_CHECKOUT=0` and restart to disable simulated payments. Production builds and fully configured Stripe checkout always disable simulation.
 
 ## Run locally
 
@@ -81,7 +103,7 @@ Run npm test in each package. Backend tests use a uniquely named temporary datab
 
 Before accepting real orders, complete native device and accessibility tests, load and security testing, payment and push delivery monitoring, backup and restore drills, staff identity and licensing checks, privacy and data retention policies, account deletion and dispute handling. Obtain applicable Sri Lankan fuel transportation, distribution and payment approvals. The sample configuration is for development only.
 
-## FuelGo Atlas
+## Optional Atlas deployment with a production build
 
 In fuelgo-backend, use .env.atlas.example as the template for the ignored .env.atlas.local file. Store the real URI there or inject it through the hosting provider. Set JWT_SECRET in the server environment or .env.local. Keep DEMO_PASSWORD empty and clear any conflicting exported MongoDB variables.
 

@@ -1,15 +1,18 @@
 import { nearby, eta, openStates } from './db.js'
-export const testCardEnabled = () =>
-  (process.env.MONGODB_DB === 'fuelgo_local' ||
-    (process.env.NODE_ENV === 'test' && process.env.MONGODB_DB?.startsWith('fuelgo_test_'))) &&
-  process.env.ENABLE_TEST_CHECKOUT === '1'
-
 export const cardEnabled = () =>
   !!(
     process.env.STRIPE_SECRET_KEY &&
     process.env.STRIPE_WEBHOOK_SECRET &&
     process.env.PUBLIC_URL?.startsWith('https://')
   )
+
+// Use the same gate for the customer dashboard and order submission.
+export const testCardEnabled = () =>
+  process.env.ENABLE_TEST_CHECKOUT === '1' &&
+  (process.env.NODE_ENV === 'development' ||
+    (process.env.NODE_ENV === 'test' && !!process.env.MONGODB_DB?.startsWith('fuelgo_test_'))) &&
+  !cardEnabled()
+
 export async function state(d, u) {
   const { _id, name, email, phone, role, address, addresses, stationId } = u
   const result = {

@@ -5,7 +5,6 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
-process.env.ENABLE_TEST_CHECKOUT = '1'
 
 const backend = 'fuelgo-backend'
 const frontend = 'fuelgo-frontend'
@@ -36,8 +35,13 @@ try {
     run(process.execPath, ['setup.mjs'])
   const config = parseEnv(readFileSync(backend + '/.env.local', 'utf8'))
   const uri = process.env.MONGODB_URI || config.MONGODB_URI
+  const database = process.env.MONGODB_DB || config.MONGODB_DB || 'fuelgo'
   if (!uri) throw new Error('Set MONGODB_URI in fuelgo-backend/.env.local')
-  if (uri.startsWith('mongodb://127.0.0.1:27017/') && config.MONGODB_DB === 'fuelgo_local')
+  const localDemo = uri.startsWith('mongodb://127.0.0.1:27017/') && database === 'fuelgo_local'
+  // Preserve the original local demo default for older setup files.
+  if (localDemo && config.ENABLE_TEST_CHECKOUT === undefined)
+    process.env.ENABLE_TEST_CHECKOUT ??= '1'
+  if (localDemo)
     run('docker', ['compose', 'up', '-d', '--wait'])
 
   for (const folder of [backend, frontend]) {
