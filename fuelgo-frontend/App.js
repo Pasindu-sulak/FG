@@ -14,7 +14,8 @@ import { StatusBar } from 'expo-status-bar'
 import { request, session } from './src/api'
 import { Row, T, Icon, red, muted, Link } from './src/ui'
 import Auth from './src/screens/Auth'
-import { Address, Home, Product, Review } from './src/screens/Shop'
+import Home from './src/screens/Home'
+import { Address, Product, Review } from './src/screens/Shop'
 import { Activity, Notifications, Order } from './src/screens/Orders'
 import { Account, Operations } from './src/screens/Operations'
 const screens = {
@@ -29,8 +30,8 @@ const screens = {
 }
 const titles = {
   Location: 'Select location',
-  Product: 'Product details',
-  Review: 'Order review',
+  Product: 'How much fuel?',
+  Review: 'Review your order',
   Order: 'Delivery tracking',
 }
 function Shell() {
@@ -214,7 +215,7 @@ function Shell() {
           >
             {Object.entries({
               Home: 'home-outline',
-              Activity: 'pulse',
+              Activity: 'receipt-text-outline',
               Account: 'account-outline',
             }).map(([tab, icon]) => {
               const color = tab === name ? red : muted

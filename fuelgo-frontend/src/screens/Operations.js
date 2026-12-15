@@ -7,9 +7,17 @@ import Map from '../Map'
 
 const colombo = { latitude: 6.874, longitude: 79.861 }
 function Edit({ source, keys, title, save, busy, editLocation }) {
+  const labels = {
+    name: editLocation ? 'Station name' : 'Full name',
+    phone: 'Phone number',
+    petrol: keys.includes('fee') ? 'Petrol (Rs. per litre)' : 'Petrol (L)',
+    diesel: keys.includes('fee') ? 'Diesel (Rs. per litre)' : 'Diesel (L)',
+    fee: 'Delivery fee (Rs.)',
+  }
   const [form, set] = useState(source)
   const [mapOpen, showMap] = useState(false)
-  const hasLocation = Number.isFinite(form.latitude) && Number.isFinite(form.longitude)
+  const hasLocation =
+    Number.isFinite(form.latitude) && Number.isFinite(form.longitude)
   const point = hasLocation
     ? { latitude: form.latitude, longitude: form.longitude }
     : colombo
@@ -21,7 +29,14 @@ function Edit({ source, keys, title, save, busy, editLocation }) {
       {keys.map((k) => (
         <Field
           key={k}
-          label={k[0].toUpperCase() + k.slice(1)}
+          label={labels[k]}
+          keyboardType={
+            k === 'name'
+              ? 'default'
+              : k === 'phone'
+                ? 'phone-pad'
+                : 'number-pad'
+          }
           value={String(form[k] ?? '')}
           onChangeText={(v) => set({ ...form, [k]: v })}
         />
@@ -29,10 +44,25 @@ function Edit({ source, keys, title, save, busy, editLocation }) {
       {editLocation && (
         <>
           <Link onPress={() => showMap(!mapOpen)}>
-            {mapOpen ? 'Hide station map' : hasLocation ? 'Edit location on map' : 'Choose location on map'}
+            {mapOpen
+              ? 'Hide station map'
+              : hasLocation
+                ? 'Edit location on map'
+                : 'Choose location on map'}
           </Link>
-          {mapOpen && <Map point={point} set={selected => set(current => ({ ...current, ...selected }))} />}
-          <T color={muted}>{hasLocation ? 'Station pin selected.' : 'Tap the map to set the station pin.'}</T>
+          {mapOpen && (
+            <Map
+              point={point}
+              set={(selected) =>
+                set((current) => ({ ...current, ...selected }))
+              }
+            />
+          )}
+          <T color={muted}>
+            {hasLocation
+              ? 'Pin set. Save your changes to update the station.'
+              : 'Tap the map to set the station pin.'}
+          </T>
         </>
       )}
       {source.open !== undefined && (
@@ -42,7 +72,10 @@ function Edit({ source, keys, title, save, busy, editLocation }) {
           set={(v) => set({ ...form, open: v === 'Open' })}
         />
       )}
-      <Btn disabled={busy || (editLocation && !hasLocation)} onPress={() => save(form)}>
+      <Btn
+        disabled={busy || (editLocation && !hasLocation)}
+        onPress={() => save(form)}
+      >
         Save changes
       </Btn>
     </Card>
@@ -89,9 +122,7 @@ export function Operations(props) {
   const [tab, set] = useState('Orders')
   const admin = user.role === 'admin'
   const save = (path) => (body) => run(() => post(path, body))
-  const keys = admin
-    ? ['name', 'petrol', 'diesel']
-    : ['petrol', 'diesel']
+  const keys = admin ? ['name', 'petrol', 'diesel'] : ['petrol', 'diesel']
   return (
     <>
       <T bold size={22}>
@@ -99,7 +130,7 @@ export function Operations(props) {
           ? 'Administration'
           : user.role === 'rider'
             ? 'My deliveries'
-            : 'Station dashboard'}
+            : stations[0]?.name || 'My station'}
       </T>
       {user.role !== 'rider' && (
         <Choices
@@ -125,7 +156,7 @@ export function Operations(props) {
           ))}
       {tab === 'Prices' && (
         <Edit
-          title="LKR per litre and delivery fee"
+          title="Fuel prices and delivery"
           source={prices}
           keys={['petrol', 'diesel', 'fee']}
           busy={busy}
@@ -135,8 +166,8 @@ export function Operations(props) {
       {['Stations', 'Stock'].includes(tab) && (
         <>
           <T color={muted}>
-            Enter unreserved stock in litres. Only open licensed stations
-            verified for delivery.
+            Enter the litres available for new orders. Leave out fuel already
+            reserved. Only open licensed stations approved for delivery.
           </T>
           {stations.map((s) => (
             <Edit
@@ -152,7 +183,7 @@ export function Operations(props) {
           {admin && (
             <Edit
               key={stations.length}
-              title="Register station"
+              title="Add a station"
               source={{ open: false }}
               keys={keys}
               busy={busy}
@@ -188,7 +219,7 @@ export function Account({ data: { user }, post, run, busy, logout, go }) {
       <T color={muted}>{user.role}</T>
       <Edit
         source={user}
-        title="Contact information"
+        title="Your details"
         keys={['name', 'phone']}
         busy={busy}
         save={({ name, phone }) => run(() => post('profile', { name, phone }))}

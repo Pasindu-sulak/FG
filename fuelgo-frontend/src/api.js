@@ -53,7 +53,9 @@ export async function request(path, body, token) {
   } catch (e) {
     if (e.status) throw e
     throw Error(
-      'Connection interrupted. Check Activity before retrying an order.',
+      path === 'orders'
+        ? 'We lost the connection. Check Activity before placing the order again.'
+        : 'Can’t reach FuelGo. Check your connection and try again.',
     )
   } finally {
     clearTimeout(timer)

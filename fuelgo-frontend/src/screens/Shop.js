@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { View, Pressable, Linking, Platform } from 'react-native'
+import { View, Linking, Platform } from 'react-native'
 import * as Location from 'expo-location'
 import { randomUUID } from 'expo-crypto'
 import {
@@ -15,7 +15,6 @@ import {
   blue,
   muted,
   money,
-  terminal,
 } from '../ui'
 import Map from '../Map'
 export const town = { latitude: 7.4863, longitude: 80.3647 }
@@ -61,8 +60,8 @@ export function Address({ data: { user }, post, back, run, busy }) {
         Use current location
       </Btn>
       <T color={muted} size={14}>
-        Tap the map to set the exact drop-off. Check the street address before
-        confirming.
+        Tap the map where you’ll meet the rider. Make sure the address matches
+        the pin.
       </T>
       <Field
         label="Delivery address"
@@ -105,118 +104,6 @@ export function Address({ data: { user }, post, back, run, busy }) {
     </>
   )
 }
-export function Home({ data: { user, products, stations, orders }, go }) {
-  const active = orders.find((o) => !terminal(o))
-  return (
-    <>
-      <Row>
-        <Pressable style={{ flex: 1 }} onPress={() => go('Location')}>
-          <T size={11} bold color={muted} style={{ letterSpacing: 1.4 }}>
-            LOCATION
-          </T>
-          <Row style={{ justifyContent: 'flex-start', gap: 4 }}>
-            <Icon name="map-marker-outline" size={18} />
-            <T bold style={{ flex: 1 }}>
-              {user.address?.line || 'Choose delivery location'}
-            </T>
-          </Row>
-        </Pressable>
-        <Pressable
-          accessibilityLabel="Notifications"
-          onPress={() => go('Notifications')}
-          style={{ padding: 10, borderRadius: 25, backgroundColor: 'white' }}
-        >
-          <Icon name="bell-outline" color="#252a32" />
-        </Pressable>
-      </Row>
-      {active && (
-        <Btn light onPress={() => go('Order', active._id)}>
-          View active delivery →
-        </Btn>
-      )}
-      <T bold size={22}>
-        Choose fuel type
-      </T>
-      {products.map((p) => {
-        const petrol = p.id === 'petrol',
-          color = petrol ? 'white' : blue
-        return (
-          <Pressable
-            key={p.id}
-            onPress={() => go(user.address ? 'Product' : 'Location', p.id)}
-          >
-            <Card
-              style={{
-                backgroundColor: petrol ? red : 'white',
-                gap: 24,
-                padding: 23,
-              }}
-            >
-              <Row>
-                <View>
-                  <T bold size={24} color={color}>
-                    {p.id.toUpperCase()}
-                  </T>
-                  <T color={petrol ? '#ffe7e9' : muted}>{p.name}</T>
-                </View>
-                <Icon name="gas-station-outline" size={52} color={color} />
-              </Row>
-              <Row>
-                <View>
-                  <T bold size={19} color={color}>
-                    {money(p.price)}/L
-                  </T>
-                  <T size={13} color={petrol ? 'white' : muted}>
-                    {!user.address
-                      ? 'Set location for stock'
-                      : p.available
-                        ? 'Available'
-                        : 'Unavailable'}
-                  </T>
-                </View>
-                <View
-                  style={{
-                    backgroundColor: petrol ? 'white' : red,
-                    paddingVertical: 11,
-                    paddingHorizontal: 20,
-                    borderRadius: 9,
-                  }}
-                >
-                  <T bold color={petrol ? red : 'white'}>
-                    Order now
-                  </T>
-                </View>
-              </Row>
-            </Card>
-          </Pressable>
-        )
-      })}
-      <T size={19} bold>
-        Nearby stations
-      </T>
-      {!stations.length && (
-        <T color={muted}>
-          {user.address
-            ? 'No open stations within range.'
-            : 'Choose your address to find open stations.'}
-        </T>
-      )}
-      {stations.map((s) => (
-        <Card key={s._id}>
-          <Row>
-            <Icon name="fire" size={32} />
-            <View style={{ flex: 1 }}>
-              <T bold>{s.name}</T>
-              <T color={muted}>
-                {s.km} km away · {s.petrol} L petrol · {s.diesel} L diesel
-              </T>
-            </View>
-          </Row>
-        </Card>
-      ))}
-    </>
-  )
-}
 export function Product({ data, params, go }) {
   const p = data.products.find((x) => x.id === params)
   const [qty, set] = useState(1)
@@ -236,26 +123,14 @@ export function Product({ data, params, go }) {
             {money(p.price)}/L
           </T>
         </Row>
-        <Row>
-          <Icon name="shield-check-outline" />
-          <T style={{ flex: 1 }}>Station sealed</T>
-          <Icon name="truck-fast-outline" />
-          <T style={{ flex: 1 }}>Local delivery</T>
-        </Row>
+        <T color={muted}>
+          We deliver in sealed one-litre containers. Check the fuel type on your
+          vehicle’s fuel cap or in the manual.
+        </T>
       </Card>
-      <T bold size={18}>
-        Product description
-      </T>
-      <T color={muted}>
-        {p.id === 'petrol'
-          ? '95 octane petrol for compatible petrol engines.'
-          : 'Auto diesel for compatible diesel engines.'}{' '}
-        Delivered in sealed one-litre containers. Check your vehicle’s fuel
-        specification before ordering.
-      </T>
       <Row>
         <T bold size={18}>
-          Set quantity
+          Litres
         </T>
         <Row>
           <Btn light disabled={qty === 1} onPress={() => set(qty - 1)}>
@@ -274,7 +149,7 @@ export function Product({ data, params, go }) {
         value={qty + ' L'}
         set={(v) => set(parseInt(v))}
       />
-      <View style={{ flex: 1 }} />
+      <T color={muted}>Delivery costs {money(data.fee)} per order.</T>
       <Row>
         <T>Fuel subtotal</T>
         <T bold size={22}>
@@ -294,7 +169,7 @@ export function Product({ data, params, go }) {
           })
         }
       >
-        {qty > p.available ? 'Insufficient stock' : 'Checkout now  →'}
+        {qty > p.available ? 'Insufficient stock' : 'Review order'}
       </Btn>
     </>
   )
@@ -312,7 +187,9 @@ export function Review({ params: q, data, go, run, busy, post, replace }) {
       const o = await post('orders', {
         ...q,
         method,
-        ...(method === 'Test card' && { testCard: testCard.startsWith('Approved') ? 'approve' : 'decline' }),
+        ...(method === 'Test card' && {
+          testCard: testCard.startsWith('Approved') ? 'approve' : 'decline',
+        }),
         stationId: station._id,
         address: data.user.address,
       })
@@ -330,8 +207,8 @@ export function Review({ params: q, data, go, run, busy, post, replace }) {
         <T>{data.user.address?.line || 'Choose an address'}</T>
         <T color={muted}>
           {station
-            ? station.name + ' · ' + station.eta + ' min estimate'
-            : 'No matching station'}
+            ? station.name + ' · ' + station.eta + ' min estimated delivery'
+            : 'No nearby station has enough fuel'}
         </T>
       </Card>
       <Card>
@@ -348,7 +225,11 @@ export function Review({ params: q, data, go, run, busy, post, replace }) {
       </Card>
       <T bold>Payment method</T>
       <Choices
-        values={['Cash', ...(data.card ? ['Card'] : []), ...(data.testCard ? ['Test card'] : [])]}
+        values={[
+          'Cash',
+          ...(data.card ? ['Card'] : []),
+          ...(data.testCard ? ['Test card'] : []),
+        ]}
         value={method}
         set={set}
       />
@@ -356,15 +237,17 @@ export function Review({ params: q, data, go, run, busy, post, replace }) {
         {method === 'Cash'
           ? 'Pay the rider on delivery.'
           : method === 'Test card'
-            ? 'Simulated checkout. No money moves and no real card is needed.'
+            ? 'Choose a test card below. You won’t be charged.'
             : 'Pay securely through Stripe, then return here.'}{' '}
-        Your station must accept the order before delivery is confirmed.
+        We’ll let you know when the station accepts.
       </T>
-      {method === 'Test card' && <Choices
-        values={['Approved · 4242', 'Declined · 0002']}
-        value={testCard}
-        set={chooseTestCard}
-      />}
+      {method === 'Test card' && (
+        <Choices
+          values={['Approved · 4242', 'Declined · 0002']}
+          value={testCard}
+          set={chooseTestCard}
+        />
+      )}
       <Row>
         <T>Delivery fee</T>
         <T>{money(q.fee)}</T>
@@ -379,16 +262,17 @@ export function Review({ params: q, data, go, run, busy, post, replace }) {
       </Row>
       {invalid && (
         <T color={red}>
-          Availability or price changed. Return to the catalogue and review
-          again.
+          The price or stock has changed. Go back and check your order.
         </T>
       )}
       <Btn disabled={invalid || busy} onPress={order}>
         {busy
           ? 'Submitting…'
           : method === 'Cash'
-            ? 'Order now  →'
-            : method === 'Test card' ? 'Pay with test card' : 'Continue to payment'}
+            ? 'Place order'
+            : method === 'Test card'
+              ? 'Pay with test card'
+              : 'Continue to payment'}
       </Btn>
     </>
   )

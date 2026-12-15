@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="125" viewBox="0 0 400 125">
+  <defs>
+    <path id="palm" d="M0 0q1-25 13-51Q0-47-9-33q0-17 20-21-14-4-28 3 10-15 29-6Q4-71-9-72 9-78 16-58q7-18 26-14-16 4-23 17 20-8 28 7-13-7-27-3 13 5 12 20-5-12-16-18Q6-18 7 0Z"/>
+    <g id="wheel">
+      <circle r="12" fill="#202533"/><circle r="6" fill="white"/><circle r="3" fill="#838693"/>
+    </g>
+  </defs>
+  <circle cx="282" cy="60" r="49" fill="#ffe5d7"/>
+  <path fill="#ffeef0" d="M32 103V83h28V68h17v15h28V56h13V44h18v36h23V58h20v31h56V70h19V58h18v33h35V63h20v14h30v26Z"/>
+  <g fill="#efacb1">
+    <path d="M72 100V80h15V51l17-9v58h12V69h29v31h88V78h26v22h12V51h13v49h5V51h13v49h12V73h24v27Z"/>
+    <path d="M214 98l3-60h4l3 60zM218 25V2h2v23z"/>
+    <path fill="#df4654" d="M219 14l6 12-6 10-6-10zM207 24l12 9 12-9-5 13h-14z"/>
+    <path fill="#9a4251" d="M211 37h16l-4 5h-8z"/>
+  </g>
+  <path stroke="white" stroke-width="3" stroke-dasharray="3 4" d="M92 54v35m7-35v35m177-33v39m18-39v39"/>
+  <g fill="#8a5861"><use href="#palm" x="41" y="104"/><use href="#palm" transform="translate(363 103) scale(-.85 .85)"/></g>
+  <path stroke="#502e3c" stroke-width="2" fill="none" d="M145 32q6-2 10 4 3-6 10-6m-2-11q4-2 7 2 3-4 7-4"/>
+  <path stroke="#edafb3" stroke-width="2" stroke-linecap="round" d="M10 104h380m-341 8h37m-6 6h18m205-6h30"/>
+  <ellipse cx="196" cy="116" rx="86" ry="4" fill="#ecd5d6"/>
+  <path fill="#252735" d="M133 92h129v15H133z"/>
+  <rect x="130" y="52" width="86" height="48" rx="7" fill="#df192e"/>
+  <path d="M220 100V65h19q5 0 8 4l11 16 9 4v11z" fill="#b80f29"/>
+  <path fill="#252735" d="M225 70h15l10 15h-25z"/>
+  <path fill="#fff" d="M173 60q-12 15-12 20a12 12 0 0 0 24 0q0-5-12-20"/>
+  <path stroke="#df192e" fill="none" stroke-width="3" stroke-linecap="round" d="M166 80q0 5 5 6"/>
+  <path stroke="#fff" stroke-width="3" d="M261 92h6m-49-4h8"/>
+  <use href="#wheel" x="151" y="104"/><use href="#wheel" x="242" y="104"/>
+  <path stroke="#df192e" stroke-width="3" stroke-linecap="round" d="M117 72h20m-29 8h15m-7 8h25"/>
+</svg>

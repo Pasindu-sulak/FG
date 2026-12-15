@@ -14,7 +14,13 @@ import {
 } from '../ui'
 import Map from '../Map'
 import { locate } from './Shop'
-export function Activity({ data: { orders }, go }) {
+const emptyOrders = {
+  rider: 'No deliveries assigned yet. Your next pickup will appear here.',
+  operator: 'No orders yet. New requests for your station will appear here.',
+  customer: 'Your orders will appear here once you order fuel from Home.',
+  admin: 'No orders yet across your stations.',
+}
+export function Activity({ data: { orders, user }, go }) {
   return orders.length ? (
     orders.map((o) => (
       <Pressable key={o._id} onPress={() => go('Order', o._id)}>
@@ -35,7 +41,7 @@ export function Activity({ data: { orders }, go }) {
       </Pressable>
     ))
   ) : (
-    <T color={muted}>No orders yet.</T>
+    <T color={muted}>{emptyOrders[user.role]}</T>
   )
 }
 export function Notifications({ data: { orders }, go }) {
@@ -95,7 +101,7 @@ export function Order({ data, params: id, run, post, busy, api }) {
   const o = data.orders.find((x) => x._id === id),
     role = data.user.role
   const [confirm, set] = useState('')
-  if (!o) return <T>Refresh Activity to see this order.</T>
+  if (!o) return <T>Go back to Activity and try opening this order again.</T>
   const change = (action, label, riderId) => (
     <Btn
       key={riderId || action}
@@ -146,7 +152,8 @@ export function Order({ data, params: id, run, post, busy, api }) {
         {!terminal(o) && <T>{o.eta} min estimated delivery time</T>}
         {o.position && (
           <T color={muted}>
-            Rider position · {new Date(o.position.at).toLocaleTimeString()}
+            Rider location updated at{' '}
+            {new Date(o.position.at).toLocaleTimeString()}
           </T>
         )}
         {o.address && <T>{o.address.line}</T>}
@@ -209,13 +216,13 @@ export function Order({ data, params: id, run, post, busy, api }) {
       )}
       {['operator', 'admin'].includes(role) && o.status === 'accepted' && (
         <>
-          <T bold>Assign a rider when packed</T>
+          <T bold>Who’s picking up this order?</T>
           {data.riders.length ? (
             data.riders.map((r) =>
               change('ready', 'Assign to ' + r.name, r._id),
             )
           ) : (
-            <T>No riders available.</T>
+            <T>No riders are available yet. Check again in a few minutes.</T>
           )}
         </>
       )}

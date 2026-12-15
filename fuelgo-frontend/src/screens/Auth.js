@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { View, Pressable, Platform } from 'react-native'
+import { View, Pressable, Platform, Image } from 'react-native'
 import { T, Row, Btn, Field, Icon, Link, red, muted } from '../ui'
 import { request, session } from '../api'
 export default function Auth({ run, login, busy }) {
@@ -40,15 +40,27 @@ export default function Auth({ run, login, busy }) {
     })
   }
   return (
-    <View style={{ gap: 23, paddingTop: signup ? 15 : 48 }}>
+    <View style={{ gap: 19, paddingTop: 8 }}>
       <T
         size={39}
         color={red}
         bold
-        style={{ letterSpacing: -2.2, textAlign: 'center', marginBottom: 22 }}
+        style={{
+          letterSpacing: -2.2,
+          textAlign: 'center',
+          fontStyle: 'italic',
+        }}
       >
         FuelGo
       </T>
+      {mode === 'Sign in' && (
+        <Image
+          source={require('../../assets/colombo.png')}
+          accessible={false}
+          resizeMode="contain"
+          style={{ width: '100%', height: 108 }}
+        />
+      )}
       <Row style={{ gap: 0, marginBottom: 8 }}>
         {['Sign in', 'Sign up'].map((m) => (
           <Pressable
@@ -81,7 +93,7 @@ export default function Auth({ run, login, busy }) {
           icon: 'account-outline',
           autoCapitalize: 'words',
         })}
-      {field('email', 'Email', 'Enter your email', {
+      {field('email', 'Email', 'you@example.com', {
         icon: 'email-outline',
         keyboardType: 'email-address',
         autoComplete: 'email',
@@ -93,10 +105,7 @@ export default function Auth({ run, login, busy }) {
         })}
       {reset && (
         <>
-          <T>
-            If the account exists, enter the code sent to your email within 15
-            minutes.
-          </T>
+          <T>Check your inbox for a reset code. It expires in 15 minutes.</T>
           {field('code', 'Reset code', 'Enter code')}
         </>
       )}
@@ -136,10 +145,10 @@ export default function Auth({ run, login, busy }) {
       )}
       {signup && (
         <T size={13} color={muted}>
-          Only request delivery to a permitted location. Orders require station
-          approval. FuelGo stores your profile, delivery address and order
-          history for fulfilment. Your assigned rider receives your address and
-          phone during delivery. Card details go directly to Stripe.
+          Choose a place where fuel delivery is allowed. The station must accept
+          your order. We save your profile, addresses and orders. Your rider
+          sees your address and phone number during delivery. Stripe handles
+          card payments.
         </T>
       )}
       <Btn disabled={busy || (signup && !agree)} onPress={submit}>

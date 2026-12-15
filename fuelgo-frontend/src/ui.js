@@ -60,7 +60,11 @@ export function Btn({ children, onPress, light, disabled, icon, style }) {
       ]}
     >
       {icon && <Icon name={icon} color={light ? red : 'white'} size={20} />}
-      <T bold color={light ? red : 'white'}>
+      <T
+        style={{ flexShrink: 1, textAlign: 'center' }}
+        bold
+        color={light ? red : 'white'}
+      >
         {children}
       </T>
     </Pressable>
@@ -121,6 +125,7 @@ export function Choices({ values, value, set }) {
         <Pressable
           key={v}
           accessibilityRole="button"
+          accessibilityState={{ selected: v === value }}
           onPress={() => set(v)}
           style={[
             s.choice,
@@ -143,11 +148,12 @@ export const s = StyleSheet.create({
     gap: 10,
   },
   card: {
-    borderRadius: 18,
+    borderRadius: 14,
     padding: 19,
     gap: 14,
     backgroundColor: 'white',
-    boxShadow: '0 4px 14px #1828490d',
+    borderWidth: 1,
+    borderColor: '#eaebef',
   },
   btn: {
     borderRadius: 10,
