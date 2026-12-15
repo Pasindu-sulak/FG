@@ -1,5 +1,6 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react-native'
+import People from './src/screens/People'
 import Home from './src/screens/Home'
 import { Product, Review } from './src/screens/Shop'
 jest.mock('./src/Map', () => () => null)
@@ -70,4 +71,39 @@ test('a customer can open an active order while nearby fuel is sold out', () => 
   expect(screen.getByText('Sold out nearby')).toBeDisabled()
   fireEvent.press(screen.getByText('On the way'))
   expect(go).toHaveBeenCalledWith('Order', 'abc')
+})
+
+test('admin must choose a station when registering an operator', async () => {
+  const post = jest.fn().mockResolvedValue({})
+  render(
+    <People
+      data={{
+        user: { _id: 'admin' },
+        users: [],
+        stations: [{ _id: 'east', name: 'East' }],
+      }}
+      run={(fn) => fn()}
+      post={post}
+    />,
+  )
+  fireEvent.press(screen.getByText('Add person'))
+  fireEvent.changeText(screen.getByLabelText('Full name'), 'New Operator')
+  fireEvent.changeText(screen.getByLabelText('Email'), 'new@example.com')
+  fireEvent.changeText(screen.getByLabelText('Phone number'), '0771234567')
+  fireEvent.changeText(screen.getByLabelText('Password'), 'test-password')
+  fireEvent.press(screen.getByText('operator'))
+  expect(screen.getByText('Create account')).toBeDisabled()
+  fireEvent.press(screen.getByText('East'))
+  fireEvent.press(screen.getByText('Create account'))
+  expect(
+    await screen.findByText('Account created for New Operator'),
+  ).toBeOnTheScreen()
+  expect(post).toHaveBeenCalledWith(
+    'users/create',
+    expect.objectContaining({
+      role: 'operator',
+      stationId: 'east',
+      email: 'new@example.com',
+    }),
+  )
 })

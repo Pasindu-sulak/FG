@@ -60,9 +60,9 @@ Setup creates a new random JWT secret and demo password once. It refuses to over
 | customer@example.com | Select a point near the default Kurunegala map centre, enter a fictional address and confirm. Choose fuel, review the fee, submit a cash order and open Activity. |
 | operator@example.com | Open the request, accept it and assign a rider after packing. Use Stock to adjust unreserved litres or close the station. |
 | rider@example.com | Navigate to the station and confirm pickup. Allow foreground location access. Keep the order open for updates. Confirm delivery and cash collection. |
-| admin@example.com | Inspect orders, edit prices, manage stations and assign or disable accounts. Register staff through Sign up first, then verify identities before assigning roles. |
+| admin@example.com | Inspect orders, edit prices, manage stations and assign or disable accounts. Open People → Add person to register staff. Choose a station for each operator. Use Edit role to change an existing account. |
 
-Use separate tabs or devices for concurrent roles. Registration always creates a customer. The sample staff accounts have no phone number. Add one in Account to test contact buttons. Sign out revokes all sessions for that account when online.
+Use separate tabs or devices for concurrent roles. Public sign-up always creates a customer. The sample staff accounts have no phone number. Add one in Account to test contact buttons. Sign out revokes all sessions for that account when online.
 
 ## Service rules and assumptions
 
@@ -83,7 +83,7 @@ All paths use /api. Send JSON and Authorization Bearer tokens for authenticated 
 | Signed in | logout, profile, profile/push |
 | Customer | addresses, addresses/remove, orders, orders/pay |
 | Order participants | orders/update, orders/location (assigned rider only) |
-| Staff | stations, users and prices (last two admin only) |
+| Staff | stations, users, users/create and prices (last three admin only) |
 | Stripe | stripe (raw signed webhook) |
 
 Use fuelgo-backend/.env.example as the list of server settings. For a real deployment use a new restricted MongoDB replica set, a separate database, a random JWT_SECRET of at least 32 bytes, and no DEMO_PASSWORD. Set ADMIN_EMAIL and ADMIN_PASSWORD for first seed only, then remove bootstrap credentials. Configure a single exact WEB_ORIGIN for cross-origin web clients. Limit request sizes and authentication traffic at the TLS proxy. Enable TRUST_PROXY only if that proxy overwrites X-Real-IP and direct traffic is blocked.

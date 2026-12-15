@@ -211,13 +211,65 @@ test('simulated card checkout rejects failures and sends only approved orders to
   try {
     await call('customer', 'orders', { ...payload, testCard: 'decline' }, 402)
     assert.equal(await d.orders.countDocuments({ key: payload.key }), 0)
-    const { _id } = await call('customer', 'orders', { ...payload, testCard: 'approve' }, 201)
+    const { _id } = await call(
+      'customer',
+      'orders',
+      { ...payload, testCard: 'approve' },
+      201,
+    )
     const queue = await call('operator', 'state')
-    assert.equal(queue.orders.find(order => order._id === _id).payment, 'test paid')
+    assert.equal(
+      queue.orders.find((order) => order._id === _id).payment,
+      'test paid',
+    )
     await act('operator', _id, 'reject')
     assert.equal((await d.orders.findOne({ _id })).payment, 'test refunded')
   } finally {
     delete process.env.ENABLE_TEST_CHECKOUT
     delete process.env.NODE_ENV
   }
+})
+
+test('only admins can register staff, assign stations and change roles', async () => {
+  const person = {
+    email: 'New.Operator@example.com',
+    password,
+    name: 'New Operator',
+    phone: '0771234567',
+    role: 'operator',
+    stationId,
+  }
+  await call('customer', 'users/create', person, 403)
+  await call(
+    'admin',
+    'users/create',
+    { ...person, stationId: randomUUID() },
+    400,
+  )
+  await call('admin', 'users/create', { ...person, role: 'unknown' }, 400)
+  assert.deepEqual(await call('admin', 'users/create', person), {})
+  await call(
+    'admin',
+    'users/create',
+    { ...person, email: person.email.toLowerCase() },
+    409,
+  )
+  const login = () => call(null, 'login', { email: person.email, password })
+  tokens.staff = (await login()).token
+  const { user, stations } = await call('staff', 'state')
+  assert.equal(user.role, 'operator')
+  assert.deepEqual(
+    stations.map((station) => station._id),
+    [stationId],
+  )
+  await call('admin', 'users', { id: user._id, role: 'rider' })
+  await call('staff', 'state', undefined, 401)
+  tokens.staff = (await login()).token
+  const updated = await call('staff', 'state')
+  assert.equal(updated.user.role, 'rider')
+  const admin = await call('admin', 'state')
+  assert.equal(
+    admin.users.find((person) => person._id === user._id).stationId,
+    null,
+  )
 })

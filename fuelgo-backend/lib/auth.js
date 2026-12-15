@@ -11,7 +11,7 @@ import nodemailer from 'nodemailer'
 import { z } from 'zod'
 import { check, contact, Problem } from './db.js'
 const email = z.string().trim().toLowerCase().email().max(254)
-const credentials = z.object({ email, password: z.string().min(10).max(128) })
+export const credentials = z.object({ email, password: z.string().min(10).max(128) })
 function key() {
   const secret = process.env.JWT_SECRET
   if (!secret || secret.length < 32) throw Error('Set a strong JWT_SECRET')

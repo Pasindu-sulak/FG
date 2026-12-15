@@ -1,9 +1,10 @@
 import React, { useState } from 'react'
 import { Platform } from 'react-native'
 import Constants from 'expo-constants'
-import { T, Btn, Card, Choices, Field, Link, Row, muted } from '../ui'
+import { T, Btn, Card, Choices, Field, Link, muted } from '../ui'
 import { Activity } from './Orders'
 import Map from '../Map'
+import People from './People'
 
 const colombo = { latitude: 6.874, longitude: 79.861 }
 function Edit({ source, keys, title, save, busy, editLocation }) {
@@ -81,40 +82,9 @@ function Edit({ source, keys, title, save, busy, editLocation }) {
     </Card>
   )
 }
-function Member({ u, stations, save }) {
-  const [role, set] = useState(u.role)
-  return (
-    <Card>
-      <T bold>{u.name}</T>
-      <T>
-        {u.email} · {u.role}
-      </T>
-      <Choices
-        values={['customer', 'operator', 'rider', 'admin']}
-        value={role}
-        set={set}
-      />
-      {role === 'operator' ? (
-        stations.map((s) => (
-          <Link
-            key={s._id}
-            onPress={() => save({ id: u._id, role, stationId: s._id })}
-          >
-            Assign to {s.name}
-          </Link>
-        ))
-      ) : (
-        <Link onPress={() => save({ id: u._id, role })}>Apply role</Link>
-      )}
-      <Btn light onPress={() => save({ id: u._id, disabled: !u.disabled })}>
-        {u.disabled ? 'Enable account' : 'Disable account'}
-      </Btn>
-    </Card>
-  )
-}
 export function Operations(props) {
   const {
-    data: { user, stations, users, prices },
+    data: { user, stations, prices },
     run,
     post,
     busy,
@@ -144,16 +114,7 @@ export function Operations(props) {
         />
       )}
       {tab === 'Orders' && <Activity {...props} />}
-      {tab === 'People' &&
-        users
-          .filter((u) => u._id !== user._id)
-          .map((u) => (
-            <Member
-              key={u._id + u.role}
-              {...{ u, stations }}
-              save={save('users')}
-            />
-          ))}
+      {admin && tab === 'People' && <People {...props} />}
       {tab === 'Prices' && (
         <Edit
           title="Fuel prices and delivery"

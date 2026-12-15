@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
+import { credentials, hash } from './auth.js'
 import {
   address,
   contact,
@@ -14,6 +15,20 @@ const amount = z.preprocess(
   (x) => (typeof x === 'string' && /^\d+$/.test(x) ? Number(x) : x),
   z.number().int().min(0).max(100000),
 )
+async function assignment(d, body) {
+  const role = z
+    .enum(['customer', 'operator', 'rider', 'admin'])
+    .parse(body.role)
+  if (role !== 'operator') return { role, stationId: null }
+  const stationId = id.parse(body.stationId)
+  check(
+    await d.stations.findOne({ _id: stationId }),
+    'Choose an existing station.',
+    400,
+  )
+  return { role, stationId }
+}
+
 export async function manage(d, u, path, b) {
   const self = { _id: u._id }
   const admin = u.role === 'admin'
@@ -62,25 +77,38 @@ export async function manage(d, u, path, b) {
       await d.settings.updateOne({ _id: 'pricing' }, { $set: prices })
       break
     }
+    case 'users/create': {
+      check(admin)
+      const { email, password } = credentials.parse(b)
+      const person = contact.parse(b)
+      const access = await assignment(d, b)
+      try {
+        await d.users.insertOne({
+          _id: randomUUID(),
+          ...person,
+          ...access,
+          email,
+          hash: await hash(password),
+          version: 1,
+          createdBy: u._id,
+          createdAt: new Date(),
+        })
+      } catch (error) {
+        if (error.code !== 11000) throw error
+        check(
+          false,
+          'That email is already registered. Edit the existing account in People.',
+          409,
+        )
+      }
+      break
+    }
     case 'users': {
       check(admin && id.parse(b.id) !== u._id)
       const changes =
         'disabled' in b
           ? { disabled: z.boolean().parse(b.disabled) }
-          : {
-              role: z
-                .enum(['rider', 'customer', 'admin', 'operator'])
-                .parse(b.role),
-              stationId: null,
-            }
-      if (changes.role === 'operator') {
-        changes.stationId = id.parse(b.stationId)
-        check(
-          await d.stations.findOne({ _id: changes.stationId }),
-          'Unknown station.',
-          400,
-        )
-      }
+          : await assignment(d, b)
       await transaction(d, async (opt) => {
         const user = await d.users.findOne({ _id: b.id }, opt)
         check(user, 'Unknown user.', 404)
